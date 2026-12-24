@@ -14,9 +14,12 @@ class ConfigParser:
 
     OPTIONAL_KEYS = {
         "SOLVER",
+        "SEED",
     }
 
     ALLOWED_KEYS = REQUIRED_KEYS | OPTIONAL_KEYS
+
+    DEFAULT_SEED = 42
 
     VALID_SOLVERS = {"bfs", "hands_on_wall"}
 
@@ -77,7 +80,7 @@ class ConfigParser:
 
     @classmethod
     def _validate(cls, data: Dict[str, str]) -> Dict[str, Any]:
-        validated: Dict[str, Any] = {}
+        validated: Dict[str, Any] = {"SEED": cls.DEFAULT_SEED}
 
         # Required fields
         missing = cls.REQUIRED_KEYS - data.keys()
@@ -103,6 +106,12 @@ class ConfigParser:
                         f"SOLVER must be one of the following algorithms {cls.VALID_SOLVERS}"  # noqa: E501
                     )
                 validated[key] = value
+
+            elif key == "SEED":
+                try:
+                    validated[key] = int(value)
+                except ValueError:
+                    raise ValueError("SEED must be an integer")
 
         return validated
 

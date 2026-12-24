@@ -58,7 +58,6 @@ def convert_directions_to_string(list_of_pairs: list) -> str:
     while i < len(list_of_pairs):
         smer = (list_of_pairs[i][0] - list_of_pairs[i - 1][0],
                 list_of_pairs[i][1] - list_of_pairs[i - 1][1])
-        print(smer)
         if smer == (-1, 0):
             path += "N"
         elif smer == (1, 0):
