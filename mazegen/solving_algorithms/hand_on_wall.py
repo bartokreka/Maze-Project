@@ -44,5 +44,4 @@ def hand_on_wall_solver(maze, start, finish):
         else:
             direction = back
 
-    print(path)
     return path

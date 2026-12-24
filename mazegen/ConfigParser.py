@@ -15,11 +15,16 @@ class ConfigParser:
     OPTIONAL_KEYS = {
         "SOLVER",
         "SEED",
+        "ALGORITHM",
+        "SHOW_PATH",
     }
 
     ALLOWED_KEYS = REQUIRED_KEYS | OPTIONAL_KEYS
 
     DEFAULT_SEED = 42
+    DEFAULT_ALGORITHM = "DFS"
+
+    VALID_ALGORITHMS = {"DFS", "KRUSKAL"}
 
     VALID_SOLVERS = {"bfs", "hands_on_wall"}
 
@@ -80,7 +85,11 @@ class ConfigParser:
 
     @classmethod
     def _validate(cls, data: Dict[str, str]) -> Dict[str, Any]:
-        validated: Dict[str, Any] = {"SEED": cls.DEFAULT_SEED}
+        validated: Dict[str, Any] = {
+            "SEED": cls.DEFAULT_SEED,
+            "ALGORITHM": cls.DEFAULT_ALGORITHM,
+            "SHOW_PATH": False,
+        }
 
         # Required fields
         missing = cls.REQUIRED_KEYS - data.keys()
@@ -94,8 +103,8 @@ class ConfigParser:
             elif key in {"ENTRY", "EXIT"}:
                 validated[key] = cls._parse_coordinate(key, value)
 
-            elif key == "PERFECT":
-                validated[key] = cls._parse_bool(value)
+            elif key in {"PERFECT", "SHOW_PATH"}:
+                validated[key] = cls._parse_bool(key, value)
 
             elif key == "OUTPUT_FILE":
                 validated[key] = value
@@ -106,6 +115,13 @@ class ConfigParser:
                         f"SOLVER must be one of the following algorithms {cls.VALID_SOLVERS}"  # noqa: E501
                     )
                 validated[key] = value
+
+            elif key == "ALGORITHM":
+                if value.upper() not in cls.VALID_ALGORITHMS:
+                    raise ValueError(
+                        f"ALGORITHM must be one of the following algorithms {cls.VALID_ALGORITHMS}"  # noqa: E501
+                    )
+                validated[key] = value.upper()
 
             elif key == "SEED":
                 try:
@@ -145,10 +161,10 @@ class ConfigParser:
         return (x, y)
 
     @staticmethod
-    def _parse_bool(value: str) -> bool:
+    def _parse_bool(key: str, value: str) -> bool:
         val = value.lower()
         if val not in {"true", "false"}:
-            raise ValueError("PERFECT must be true or false")
+            raise ValueError(f"{key} must be true or false")
         return val == "true"
 
     def as_dict(self) -> Dict[str, Any]:

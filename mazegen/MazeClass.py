@@ -5,6 +5,8 @@ import numpy.typing as npt
 from .solving_algorithms.hand_on_wall import hand_on_wall_solver
 from .solving_algorithms.bfs import bfs, convert_directions_to_string
 from .generating_algorithms.dfs import dfs
+from .generating_algorithms.kruskal import kruskal
+from .visualizer.ascii_maze import draw_maze
 
 class Maze():
     def __init__(self, mazeobj: dict[str, Any]) -> None:
@@ -19,6 +21,8 @@ class Maze():
 
     def create_maze(self) -> npt.NDArray[np.int_]:
         # (height, width, 4) array, walls in the order N, E, S, W
+        if self.mazeobj["ALGORITHM"] == "KRUSKAL":
+            return kruskal(self.mazeobj)
         return dfs(self.mazeobj).astype(int)
     
     def create_example_maze(self, filename):
@@ -58,6 +62,12 @@ class Maze():
     
     
     
+    def show(self) -> None:
+        """Print the maze; the solution only if SHOW_PATH is set"""
+        path = self.solved_path if self.mazeobj["SHOW_PATH"] else ""
+        print(draw_maze(self.maze, self.get_cell("ENTRY"),
+                        self.get_cell("EXIT"), path))
+
     def get_cell(self, key: str) -> tuple[int, int]:
         """Convert ENTRY or EXIT from (x, y) to the solvers' (row, column)"""
         x, y = self.mazeobj[key]

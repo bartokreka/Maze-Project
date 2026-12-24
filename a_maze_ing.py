@@ -110,7 +110,8 @@ def main() -> None:
         config = ConfigParser.from_file(sys.argv[1])
         mazeconfig = config.as_dict()
         print("===Maze===")
-        maze =Maze(mazeconfig)
+        maze = Maze(mazeconfig)
+        maze.show()
         # visualize_example("maze_example.txt", "np_maze.txt")
         # maze.print_maze_from_file("np_maze.txt")
     except ValueError as e:
