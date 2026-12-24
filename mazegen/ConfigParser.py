@@ -16,6 +16,7 @@ class ConfigParser:
         "SOLVER",
         "SEED",
         "ALGORITHM",
+        "SHOW_PATH",
     }
 
     ALLOWED_KEYS = REQUIRED_KEYS | OPTIONAL_KEYS
@@ -87,6 +88,7 @@ class ConfigParser:
         validated: Dict[str, Any] = {
             "SEED": cls.DEFAULT_SEED,
             "ALGORITHM": cls.DEFAULT_ALGORITHM,
+            "SHOW_PATH": False,
         }
 
         # Required fields
@@ -101,8 +103,8 @@ class ConfigParser:
             elif key in {"ENTRY", "EXIT"}:
                 validated[key] = cls._parse_coordinate(key, value)
 
-            elif key == "PERFECT":
-                validated[key] = cls._parse_bool(value)
+            elif key in {"PERFECT", "SHOW_PATH"}:
+                validated[key] = cls._parse_bool(key, value)
 
             elif key == "OUTPUT_FILE":
                 validated[key] = value
@@ -159,10 +161,10 @@ class ConfigParser:
         return (x, y)
 
     @staticmethod
-    def _parse_bool(value: str) -> bool:
+    def _parse_bool(key: str, value: str) -> bool:
         val = value.lower()
         if val not in {"true", "false"}:
-            raise ValueError("PERFECT must be true or false")
+            raise ValueError(f"{key} must be true or false")
         return val == "true"
 
     def as_dict(self) -> Dict[str, Any]:
