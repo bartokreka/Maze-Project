@@ -1,0 +1,8 @@
+name = "mazegen"
+version = "1.0.0"
+description = "Maze generator package"
+authors = [{name = "nklemenc & rbartok"}]
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["."]

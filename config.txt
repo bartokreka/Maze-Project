@@ -1,0 +1,12 @@
+WIDTH=25
+HEIGHT=20
+ENTRY=1, 1
+EXIT=19, 14
+OUTPUT_FILE=maze.txt
+PERFECT=True
+#additional fields
+#seed
+#algorithm
+#display mode
+#we can solve the maze with 2 different algorithms, if SOLVER optional key is not present, default is bdf, but potentionally it can be hands_on_wall algorithm, but only if it's a perfect maze
+#SOLVER=hands_on_wall
