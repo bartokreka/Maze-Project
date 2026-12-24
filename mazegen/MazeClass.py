@@ -3,26 +3,23 @@ import numpy as np
 import numpy.typing as npt
 
 from .solving_algorithms.hand_on_wall import hand_on_wall_solver
-from .solving_algorithms.bfs import bfs
+from .solving_algorithms.bfs import bfs, convert_directions_to_string
+from .generating_algorithms.dfs import dfs
 
 class Maze():
     def __init__(self, mazeobj: dict[str, Any]) -> None:
         self.mazeobj = mazeobj
-        # here we need to call a function that generates the maze
-        # maze = self.create_maze()
-        self.example_maze = self.create_example_maze("np_maze.txt") #remove this example once we have the real maze
+        self.maze = self.create_maze()
         self.solved_path = self.solve_maze()
-        self.create_output_file(self.example_maze) #insert the real maze instead of the example maze
+        self.create_output_file(self.maze)
 
     def get_maze_dimentions(self) -> tuple[int, int]:
         print(f'Maze dimensions: (height, width) = ({self.mazeobj["HEIGHT"]}, {self.mazeobj["WIDTH"]})')
         return (self.mazeobj['HEIGHT'], self.mazeobj['WIDTH'])
 
     def create_maze(self) -> npt.NDArray[np.int_]:
-        width = self.mazeobj['WIDTH']
-        height = self.mazeobj['HEIGHT']
-        brick_maze = np.full((height, width), 15)
-        return brick_maze
+        # (height, width, 4) array, walls in the order N, E, S, W
+        return dfs(self.mazeobj).astype(int)
     
     def create_example_maze(self, filename):
         with open(filename, 'r', encoding='utf-8') as file:
@@ -41,7 +38,8 @@ class Maze():
         entry_x, entry_y = self.mazeobj["ENTRY"]
         exit_x, exit_y = self.mazeobj["EXIT"]
         with open(output, 'w', encoding='utf-8') as outfile:
-            weights = np.array([8,4,2,1])
+            # N = 1, E = 2, S = 4, W = 8
+            weights = np.array([1, 2, 4, 8])
             maze2d = np.sum(content * weights, axis=2)
             maze_hex = np.vectorize(lambda x: format(x, 'X'))(maze2d)
             maze_str = '\n'.join(''.join(row) for row in maze_hex)
@@ -60,14 +58,24 @@ class Maze():
     
     
     
-    def solve_maze(self):
-        path = ""
-        try:
-            if self.mazeobj["SOLVER"] == "hands_on_wall" and self.mazeobj["PERFECT"]:
-                path = hand_on_wall_solver(self.example_maze, self.mazeobj["ENTRY"], self.mazeobj["EXIT"])
-            else:
-                path = bfs(self.example_maze, self.mazeobj["ENTRY"], self.mazeobj["EXIT"])
-        except KeyError:
-            path = bfs(self.example_maze, self.mazeobj["ENTRY"], self.mazeobj["EXIT"])
+    def get_cell(self, key: str) -> tuple[int, int]:
+        """Convert ENTRY or EXIT from (x, y) to the solvers' (row, column)"""
+        x, y = self.mazeobj[key]
+        height, width, _ = self.maze.shape
+        if x >= width or y >= height:
+            raise ValueError(f"{key} ({x},{y}) is outside the maze")
+        return (y, x)
 
-        return path
+    def solve_maze(self) -> str:
+        entry = self.get_cell("ENTRY")
+        exitm = self.get_cell("EXIT")
+        # bfs also tells us whether there is a path at all
+        # (there is none if ENTRY or EXIT is inside the 42 logo)
+        path, _ = bfs(self.maze, entry, exitm)
+        if path is None:
+            raise ValueError("There is no path from ENTRY to EXIT")
+        if (self.mazeobj.get("SOLVER") == "hands_on_wall"
+                and self.mazeobj["PERFECT"]):
+            # this solver expects the walls in the order W, S, E, N
+            return hand_on_wall_solver(self.maze[:, :, ::-1], entry, exitm)
+        return convert_directions_to_string(path)

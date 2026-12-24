@@ -58,7 +58,7 @@ def get_cell(mazeobj: Dict[str, Any]) -> Tuple[int, int]:
     """
     Random starting cell; avoids the restricted area
     """
-    height mazeobj["HEIGHT"]
+    height = mazeobj["HEIGHT"]
     width = mazeobj["WIDTH"]
     seed = mazeobj["SEED"]  # config.get_seed()
     random.seed(seed)
@@ -104,7 +104,7 @@ def get_neighbour(y: int, x: int, maze: npt.NDArray, connected: dict) -> Generat
         new_y, new_x = y + dy, x + dx
         if not (0 <= new_y < height and 0 <= new_x < width):
             continue
-        if new_y, new_x in restricted_logo:
+        if (new_y, new_x) in restricted_logo:
             continue
         if (new_y, new_x) in connected_to[(y, x)]:
             continue

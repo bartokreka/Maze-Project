@@ -91,14 +91,9 @@ def restricted(height: int, width: int) -> Tuple[List[Tuple[int, int]],
                                                  List[Tuple[int, int]]]:
     if height < 7 or width < 9:
         return [], []
-    if height % 2 == 1:
-        y = (height - 5) // 2 + 1
-    else:
-        y = ((height - 5) // 2)
-    if width % 2 == 1:
-        x = (width - 7) // 2 + 1
-    else:
-        x = ((width - 7) // 2)
+    # centre the 5-by-7 logo; there is always a free cell on each side of it
+    y = (height - 5) // 2
+    x = (width - 7) // 2
     restricted = [(y, x), (y, x + 4), (y, x + 5), (y, x + 6),
                   (y + 1, x), (y + 1, x + 6),
                   (y + 2, x), (y + 2, x + 1), (y + 2, x + 2), (y + 2, x + 4),
@@ -138,16 +133,10 @@ def neighbours(y: int, x: int, maze: npt.NDArray, restricted_logo: set,
 def remove_some_more_walls(maze: npt.NDArray) -> npt.NDArray:
     height, width, _ = maze.shape
     # no extra walls can be removed in a restricted area
-    # defined as a 7-by-9 subarray
-    if height > 7 and width > 9:
-        if height % 2 == 1:
-            ry = (height - 5) // 2 + 1
-        else:
-            ry = ((height - 5) // 2)
-        if width % 2 == 1:
-            rx = (width - 7) // 2 + 1
-        else:
-            rx = ((width - 7) // 2)
+    # defined as a 7-by-9 subarray: the logo and one cell on each side of it
+    if height >= 7 and width >= 9:
+        ry = (height - 5) // 2 - 1
+        rx = (width - 7) // 2 - 1
         restricted = [(y, x) for y in range(ry, ry + 7)  for x in range(rx, rx + 9)]  # noqa
         cells = [(y, x) for y in range(1, height - 1) for x in range(1, width - 1)  # noqa
                  if (y, x) not in restricted]
